@@ -30,3 +30,19 @@ export interface ValidationIssue {
   severity: Severity;
 }
 
+export interface DocumentRecord {
+  id: string;
+  fileName: string;
+  title: string;
+  updatedAt: string;
+  column: string;
+  topic: string;
+  summary: string;
+  sourceUrls: string[];
+  charCount: number;
+}
+
+export interface InventoryBatch {
+  index: number;
+  records: DocumentRecord[];
+}
