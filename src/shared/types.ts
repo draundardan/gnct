@@ -46,3 +46,21 @@ export interface InventoryBatch {
   index: number;
   records: DocumentRecord[];
 }
+
+export interface AppConfig {
+  rootDir: string;
+  batchSize: number;
+  maxFileBytes: number;
+  maxSourceUrls: number;
+  strict: boolean;
+  respectHiddenDirectories: boolean;
+}
+
+export interface InventoryStats {
+  fileCount: number;
+  validCount: number;
+  batchCount: number;
+  totalChars: number;
+  sourceUrlCount: number;
+  skippedCount: number;
+}
