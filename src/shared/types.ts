@@ -9,3 +9,24 @@ export type ModuleLayer =
 
 export type Severity = 'error' | 'warning';
 
+export type IssueCode =
+  | 'INVALID_FILE_NAME'
+  | 'MISSING_TITLE'
+  | 'INVALID_UPDATED_AT'
+  | 'MISSING_COLUMN'
+  | 'MISSING_SUMMARY'
+  | 'TOO_MANY_SOURCES'
+  | 'INVALID_SOURCE_URL'
+  | 'FILE_TOO_LARGE'
+  | 'EMPTY_INVENTORY'
+  | 'DUPLICATE_DOCUMENT_ID'
+  | 'INVALID_CONFIG'
+  | 'IO_ERROR';
+
+export interface ValidationIssue {
+  code: IssueCode;
+  path: string;
+  message: string;
+  severity: Severity;
+}
+
