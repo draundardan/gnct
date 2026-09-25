@@ -48,3 +48,22 @@ export function validateConfig(config: AppConfig): Result<AppConfig> {
 function toConfigAppError(error: unknown): AppError {
   return error instanceof AppError ? error : new AppError('INVALID_CONFIG', String(error), error);
 }
+
+export function loadConfig(overrides: ConfigOverrides = {}): Result<AppConfig> {
+  const merged: AppConfig = {
+    ...DEFAULT_CONFIG,
+    ...stripUndefined(overrides),
+  };
+  return validateConfig(merged);
+}
+
+function stripUndefined<T extends object>(input: T): Partial<T> {
+  const result: Partial<T> = {};
+  for (const [key, value] of Object.entries(input)) {
+    if (value !== undefined) {
+      (result as Record<string, unknown>)[key] = value;
+    }
+  }
+  return result;
+}
+
