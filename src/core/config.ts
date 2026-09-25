@@ -19,3 +19,32 @@ export interface ConfigOverrides {
   respectHiddenDirectories?: boolean;
 }
 
+function assertInteger(value: number, label: string, minimum: number, maximum: number): void {
+  if (!Number.isSafeInteger(value) || value < minimum || value > maximum) {
+    throw new AppError(
+      'INVALID_CONFIG',
+      `${label} must be a safe integer between ${minimum} and ${maximum}, received ${String(value)}`,
+    );
+  }
+}
+
+export function validateConfig(config: AppConfig): Result<AppConfig> {
+  if (typeof config.rootDir !== 'string' || config.rootDir.trim().length === 0) {
+    return err('INVALID_CONFIG', 'rootDir must be a non-empty string');
+  }
+  try {
+    assertInteger(config.batchSize, 'batchSize', 1, 10_000);
+    assertInteger(config.maxFileBytes, 'maxFileBytes', 1, 64 * 1024 * 1024);
+    assertInteger(config.maxSourceUrls, 'maxSourceUrls', 0, 100_000);
+  } catch (error) {
+    return { ok: false, error: toConfigAppError(error) };
+  }
+  if (typeof config.strict !== 'boolean' || typeof config.respectHiddenDirectories !== 'boolean') {
+    return err('INVALID_CONFIG', 'strict and respectHiddenDirectories must be booleans');
+  }
+  return ok({ ...config, rootDir: config.rootDir.trim() });
+}
+
+function toConfigAppError(error: unknown): AppError {
+  return error instanceof AppError ? error : new AppError('INVALID_CONFIG', String(error), error);
+}
