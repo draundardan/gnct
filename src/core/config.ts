@@ -67,3 +67,26 @@ function stripUndefined<T extends object>(input: T): Partial<T> {
   return result;
 }
 
+export function parseIntegerOption(raw: string | undefined, label: string): Result<number> {
+  if (raw === undefined || raw.trim() === '') {
+    return err('INVALID_CONFIG', `${label} requires a numeric value`);
+  }
+  const trimmed = raw.trim();
+  if (!/^\d+$/.test(trimmed)) {
+    return err('INVALID_CONFIG', `${label} must be a non-negative integer, received "${raw}"`);
+  }
+  const parsed = Number(trimmed);
+  if (!Number.isSafeInteger(parsed)) {
+    return err('INVALID_CONFIG', `${label} exceeds the safe integer range`);
+  }
+  return ok(parsed);
+}
+
+export function parseBooleanOption(raw: string | undefined, label: string): Result<boolean> {
+  if (raw === undefined) return err('INVALID_CONFIG', `${label} requires a boolean value`);
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === 'true' || normalized === '1' || normalized === 'yes') return ok(true);
+  if (normalized === 'false' || normalized === '0' || normalized === 'no') return ok(false);
+  return err('INVALID_CONFIG', `${label} must be true/false, received "${raw}"`);
+}
+
