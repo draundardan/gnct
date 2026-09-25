@@ -13,3 +13,12 @@ export class AppError extends Error {
     this.cause = cause;
   }
 }
+
+export type Result<T> =
+  | { ok: true; value: T }
+  | { ok: false; error: AppError };
+
+export function ok<T>(value: T): Result<T> {
+  return { ok: true, value };
+}
+
