@@ -64,3 +64,16 @@ export interface InventoryStats {
   sourceUrlCount: number;
   skippedCount: number;
 }
+
+export interface ValidationResult {
+  valid: boolean;
+  issues: ValidationIssue[];
+  stats: InventoryStats;
+}
+
+export interface BootstrapResult {
+  config: AppConfig;
+  records: DocumentRecord[];
+  batches: InventoryBatch[];
+  validation: ValidationResult;
+}
