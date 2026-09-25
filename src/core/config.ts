@@ -90,3 +90,33 @@ export function parseBooleanOption(raw: string | undefined, label: string): Resu
   return err('INVALID_CONFIG', `${label} must be true/false, received "${raw}"`);
 }
 
+export function resolveConfigFromEnv(
+  env: NodeJS.ProcessEnv = process.env,
+  overrides: ConfigOverrides = {},
+): Result<AppConfig> {
+  const envOverrides: ConfigOverrides = {};
+  if (env.GNCT_ROOT_DIR !== undefined) envOverrides.rootDir = env.GNCT_ROOT_DIR;
+
+  if (env.GNCT_BATCH_SIZE !== undefined) {
+    const parsed = parseIntegerOption(env.GNCT_BATCH_SIZE, 'GNCT_BATCH_SIZE');
+    if (!parsed.ok) return parsed;
+    envOverrides.batchSize = parsed.value;
+  }
+  if (env.GNCT_MAX_FILE_BYTES !== undefined) {
+    const parsed = parseIntegerOption(env.GNCT_MAX_FILE_BYTES, 'GNCT_MAX_FILE_BYTES');
+    if (!parsed.ok) return parsed;
+    envOverrides.maxFileBytes = parsed.value;
+  }
+  if (env.GNCT_MAX_SOURCE_URLS !== undefined) {
+    const parsed = parseIntegerOption(env.GNCT_MAX_SOURCE_URLS, 'GNCT_MAX_SOURCE_URLS');
+    if (!parsed.ok) return parsed;
+    envOverrides.maxSourceUrls = parsed.value;
+  }
+  if (env.GNCT_STRICT !== undefined) {
+    const parsed = parseBooleanOption(env.GNCT_STRICT, 'GNCT_STRICT');
+    if (!parsed.ok) return parsed;
+    envOverrides.strict = parsed.value;
+  }
+
+  return loadConfig({ ...envOverrides, ...stripUndefined(overrides) });
+}
