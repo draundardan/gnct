@@ -60,3 +60,20 @@ export function parseArticle(content: string, fileName = ''): Result<ParsedArtic
     sections,
   });
 }
+
+export function toDocumentRecord(fileName: string, content: string): Result<DocumentRecord> {
+  const parsed = parseArticle(content, fileName);
+  if (!parsed.ok) return parsed;
+  const article = parsed.value;
+  return ok({
+    id: fileName.replace(/\.md$/i, ''),
+    fileName,
+    title: article.title,
+    updatedAt: article.updatedAt,
+    column: article.column,
+    topic: article.topic,
+    summary: article.summary,
+    sourceUrls: article.sourceUrls,
+    charCount: content.length,
+  });
+}
