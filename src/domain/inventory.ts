@@ -32,3 +32,9 @@ export function computeInventoryStats(
     skippedCount,
   };
 }
+
+export interface CorpusValidationSummary {
+  stats: InventoryStats;
+  duplicates: string[];
+  batches: InventoryBatch<DocumentRecord>[];
+}
