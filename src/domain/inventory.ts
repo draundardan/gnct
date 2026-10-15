@@ -11,3 +11,24 @@ export function createBatches<T>(items: readonly T[], batchSize: number): Invent
   }
   return batches;
 }
+
+export function computeInventoryStats(
+  records: readonly DocumentRecord[],
+  batches: readonly InventoryBatch<DocumentRecord>[],
+  skippedCount = 0,
+): InventoryStats {
+  let totalChars = 0;
+  let sourceUrlCount = 0;
+  for (const record of records) {
+    totalChars += record.charCount;
+    sourceUrlCount += record.sourceUrls.length;
+  }
+  return {
+    fileCount: records.length + skippedCount,
+    validCount: records.length,
+    batchCount: batches.length,
+    totalChars,
+    sourceUrlCount,
+    skippedCount,
+  };
+}
