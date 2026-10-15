@@ -69,3 +69,14 @@ function buildArticleText(record: DocumentRecord): string {
     ...record.sourceUrls.map((url) => `｜来源：${url}`),
   ].join('\n');
 }
+
+export function groupRecordsByDate(records: DocumentRecord[]): Map<string, DocumentRecord[]> {
+  const groups = new Map<string, DocumentRecord[]>();
+  for (const record of records) {
+    const datePart = record.updatedAt.slice(0, 10);
+    const group = groups.get(datePart) ?? [];
+    group.push(record);
+    groups.set(datePart, group);
+  }
+  return groups;
+}
