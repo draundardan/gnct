@@ -49,3 +49,21 @@ function readdirWithTypes(path: string): Result<Array<{ name: string; isDirector
   }
 }
 
+function readdirNames(path: string): Result<Array<{ name: string; isDirectory: () => boolean; isFile: () => boolean }>> {
+  try {
+    return ok(readdirSync(path).map((name) => ({
+      name,
+      isDirectory: () => false,
+      isFile: () => true,
+    })));
+  } catch (error) {
+    return { ok: false, error: toIoError(error, path) };
+  }
+}
+
+function toIoError(error: unknown, path: string) {
+  return Object.assign(new Error(`Cannot read directory "${path}": ${String(error)}`), {
+    code: 'IO_ERROR' as const,
+  });
+}
+
