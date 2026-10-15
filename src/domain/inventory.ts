@@ -38,3 +38,25 @@ export interface CorpusValidationSummary {
   duplicates: string[];
   batches: InventoryBatch<DocumentRecord>[];
 }
+
+export function summarizeCorpus(
+  records: readonly DocumentRecord[],
+  config: AppConfig,
+  skippedCount = 0,
+): Result<CorpusValidationSummary> {
+  const seen = new Set<string>();
+  const duplicates: string[] = [];
+  for (const record of records) {
+    if (seen.has(record.id)) duplicates.push(record.id);
+    seen.add(record.id);
+  }
+  if (duplicates.length > 0) {
+    return err('DUPLICATE_DOCUMENT_ID', `Duplicate document ids: ${duplicates.slice(0, 5).join(', ')}`);
+  }
+  const batches = createBatches(records, config.batchSize);
+  return ok({
+    stats: computeInventoryStats(records, batches, skippedCount),
+    duplicates,
+    batches,
+  });
+}
