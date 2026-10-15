@@ -34,3 +34,25 @@ export function summarizeArticle(record: DocumentRecord, article: ParsedArticle)
     sectionCount: article.sections.length,
   };
 }
+
+export function buildArticleIndex(records: DocumentRecord[]): Result<ArticleIndex> {
+  const byId = new Map<string, ArticleSummary>();
+  const byDate = new Map<string, string[]>();
+  let totalSources = 0;
+
+  for (const record of records) {
+    if (byId.has(record.id)) {
+      return err('DUPLICATE_DOCUMENT_ID', `Duplicate document id: ${record.id}`);
+    }
+    const parsed = parseArticle(record.summary.length > 0 ? buildArticleText(record) : '', record.fileName);
+    if (!parsed.ok) return parsed;
+    const summary = summarizeArticle(record, parsed.value);
+    byId.set(record.id, summary);
+    const group = byDate.get(summary.datePart) ?? [];
+    group.push(record.id);
+    byDate.set(summary.datePart, group);
+    totalSources += summary.sourceCount;
+  }
+
+  return ok({ byId, byDate, totalSources });
+}
