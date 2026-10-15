@@ -31,3 +31,21 @@ export function computeInventoryStats(
   };
 }
 
+export function collectFiles(dir: string, config: AppConfig): Result<string[]> {
+  return collectFilesFromFs(dir, config, (path, withFileTypes) => withFileTypes
+    ? readdirWithTypes(path)
+    : readdirNames(path));
+}
+
+type ReaddirFn = (path: string, withFileTypes: boolean) => Result<Array<{ name: string; isDirectory: () => boolean; isFile: () => boolean }>>;
+
+import { readdirSync } from 'node:fs';
+
+function readdirWithTypes(path: string): Result<Array<{ name: string; isDirectory: () => boolean; isFile: () => boolean }>> {
+  try {
+    return ok(readdirSync(path, { withFileTypes: true }));
+  } catch (error) {
+    return { ok: false, error: toIoError(error, path) };
+  }
+}
+
