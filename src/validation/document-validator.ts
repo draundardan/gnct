@@ -103,3 +103,13 @@ export function parseDocument(input: DocumentInput, config: AppConfig): Result<P
   };
   return ok({ record, issues });
 }
+
+export function validateDocument(input: DocumentInput, config: AppConfig): Result<DocumentRecord> {
+  const parsed = parseDocument(input, config);
+  if (!parsed.ok) return parsed;
+  const blocking = parsed.value.issues.filter((item) => item.severity === 'error');
+  if (blocking.length > 0) {
+    return err(blocking[0].code, blocking[0].message);
+  }
+  return ok(parsed.value.record);
+}
