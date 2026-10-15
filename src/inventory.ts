@@ -67,3 +67,22 @@ function toIoError(error: unknown, path: string) {
   });
 }
 
+export function collectFilesFromFs(dir: string, config: AppConfig, readdir: ReaddirFn): Result<string[]> {
+  const result: string[] = [];
+  const stack: string[] = [dir];
+  while (stack.length > 0) {
+    const current = stack.pop() ?? dir;
+    const listing = readdir(current, true);
+    if (!listing.ok) return listing;
+    for (const entry of listing.value) {
+      if (config.respectHiddenDirectories && entry.name.startsWith('.')) continue;
+      if (entry.isDirectory()) {
+        stack.push(`${current}/${entry.name}`);
+      } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) {
+        result.push(`${current}/${entry.name}`);
+      }
+    }
+  }
+  result.sort((a, b) => a.localeCompare(b, 'en'));
+  return ok(result);
+}
