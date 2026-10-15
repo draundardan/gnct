@@ -56,3 +56,16 @@ export function buildArticleIndex(records: DocumentRecord[]): Result<ArticleInde
 
   return ok({ byId, byDate, totalSources });
 }
+
+function buildArticleText(record: DocumentRecord): string {
+  return [
+    record.title,
+    `更新时间：${record.updatedAt}`,
+    `栏目：${record.column} 主题：${record.topic}`,
+    '',
+    '摘要',
+    record.summary,
+    '正文',
+    ...record.sourceUrls.map((url) => `｜来源：${url}`),
+  ].join('\n');
+}
