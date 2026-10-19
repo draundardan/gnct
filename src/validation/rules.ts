@@ -57,3 +57,20 @@ export function validateUpdatedAt(
   });
 }
 
+export function validateSourceUrl(url: string, path: string): ValidationIssue | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return issue('INVALID_SOURCE_URL', path, `Malformed source URL: ${url.slice(0, 120)}`);
+  }
+  if (parsed.protocol !== 'https:' || !parsed.hostname.includes('.')) {
+    return issue(
+      'INVALID_SOURCE_URL',
+      path,
+      `Source URL must use https with a valid hostname: ${url.slice(0, 120)}`,
+    );
+  }
+  return null;
+}
+
