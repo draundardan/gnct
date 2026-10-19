@@ -15,3 +15,22 @@ export function normalizeLineEndings(input: string): string {
   return input.replace(/\r\n?/g, '\n');
 }
 
+export function splitNonEmptyLines(input: string): string[] {
+  return normalizeLineEndings(input)
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+}
+
+export function isValidCalendarDateTime(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+): boolean {
+  if (month < 1 || month > 12 || hour < 0 || hour > 23 || minute < 0 || minute > 59) return false;
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return day >= 1 && day <= daysInMonth;
+}
+
