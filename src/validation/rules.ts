@@ -74,3 +74,26 @@ export function validateSourceUrl(url: string, path: string): ValidationIssue | 
   return null;
 }
 
+export function validateDocumentSize(
+  bytes: number,
+  config: AppConfig,
+  path: string,
+): ValidationIssue | null {
+  if (bytes > config.maxFileBytes || bytes <= 0) {
+    return issue(
+      'FILE_TOO_LARGE',
+      path,
+      `Document size ${bytes} bytes is outside allowed range (1..${config.maxFileBytes})`,
+    );
+  }
+  return null;
+}
+
+export function issue(
+  code: ValidationIssue['code'],
+  path: string,
+  message: string,
+  severity: ValidationIssue['severity'] = 'error',
+): ValidationIssue {
+  return { code, path, message, severity };
+}
