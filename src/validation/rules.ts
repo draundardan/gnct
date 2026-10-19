@@ -34,3 +34,26 @@ export function isValidCalendarDateTime(
   return day >= 1 && day <= daysInMonth;
 }
 
+export function validateUpdatedAt(
+  raw: string | undefined,
+  path: string,
+): Result<UpdatedAtParts> {
+  const match = raw === undefined ? null : UPDATED_AT_PATTERN.exec(raw.trim());
+  if (!match) {
+    return err('INVALID_UPDATED_AT', `Invalid or missing updatedAt header: ${raw ?? '<missing>'} (${path})`);
+  }
+  const [, yearText, monthText, dayText, hourText, minuteText] = match;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const hour = Number(hourText);
+  const minute = Number(minuteText);
+  if (!isValidCalendarDateTime(year, month, day, hour, minute)) {
+    return err('INVALID_UPDATED_AT', `Out-of-range calendar date: ${raw} (${path})`);
+  }
+  return ok({
+    dateTime: `${yearText}-${monthText}-${dayText} ${hourText}:${minuteText}`,
+    datePart: `${yearText}-${monthText}-${dayText}`,
+  });
+}
+
