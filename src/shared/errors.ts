@@ -14,18 +14,6 @@ export class AppError extends Error {
   }
 }
 
-export type Result<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: AppError };
-
-export function ok<T>(value: T): Result<T> {
-  return { ok: true, value };
-}
-
-export function err<T = never>(code: ErrorCode, message: string, cause?: unknown): Result<T> {
-  return { ok: false, error: new AppError(code, message, cause) };
-}
-
 export function isAppError(value: unknown): value is AppError {
   return value instanceof AppError;
 }
@@ -34,4 +22,11 @@ export function toAppError(value: unknown, fallbackCode: ErrorCode = 'IO_ERROR')
   if (isAppError(value)) return value;
   if (value instanceof Error) return new AppError(fallbackCode, value.message, value);
   return new AppError(fallbackCode, String(value));
+}
+
+export function formatError(value: unknown, includeStack = false): string {
+  const error = toAppError(value);
+  const base = `[${error.code}] ${error.message}`;
+  if (includeStack && error.stack) return `${base}\n${error.stack}`;
+  return base;
 }
