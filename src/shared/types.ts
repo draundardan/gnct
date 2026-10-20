@@ -23,6 +23,8 @@ export type IssueCode =
   | 'INVALID_CONFIG'
   | 'IO_ERROR';
 
+export type ErrorCode = IssueCode | 'CLI_ERROR' | 'REPORT_ERROR';
+
 export interface ValidationIssue {
   code: IssueCode;
   path: string;
