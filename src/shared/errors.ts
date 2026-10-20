@@ -1,6 +1,6 @@
-import type { IssueCode } from './types.ts';
+import type { ErrorCode } from './types.ts';
 
-export type ErrorCode = IssueCode | 'CLI_ERROR' | 'REPORT_ERROR';
+export type { ErrorCode } from './types.ts';
 
 export class AppError extends Error {
   readonly code: ErrorCode;
