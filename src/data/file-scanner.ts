@@ -120,3 +120,10 @@ export function scanMarkdownFiles(
   }
   return ok(found);
 }
+
+export function createScannerConfig(
+  config: AppConfig,
+  overrides: Partial<AppConfig> = {},
+): AppConfig {
+  return { ...config, ...stripUndefined(overrides) };
+}
