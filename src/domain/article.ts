@@ -27,9 +27,6 @@ export interface ArticleIndex {
 }
 
 export function summarizeArticle(record: DocumentRecord, article: ParsedArticle): ArticleSummary {
-  const excerpt = article.summary.length > 140
-    ? `${article.summary.slice(0, 140).trimEnd()}…`
-    : article.summary;
   return {
     id: record.id,
     title: article.title,
