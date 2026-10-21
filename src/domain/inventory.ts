@@ -1,4 +1,4 @@
-import { err, ok, type Result } from '../shared/errors.ts';
+import { err, ok, type Result } from '../shared/result.ts';
 import type { AppConfig, DocumentRecord, InventoryBatch, InventoryStats } from '../shared/types.ts';
 
 export function createBatches<T>(items: readonly T[], batchSize: number): InventoryBatch<T>[] {
