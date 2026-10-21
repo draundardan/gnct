@@ -23,7 +23,7 @@ export function listDirectoryEntries(path: string): Result<string[]> {
 }
 
 export function statPath(path: string): Result<{ isDirectory: boolean; isFile: boolean; bytes: number }> {
-  try {
+  return resultFrom(() => {
     const stats = statSync(path);
     return ok({ isDirectory: stats.isDirectory(), isFile: stats.isFile(), bytes: stats.size });
   } catch (error) {
