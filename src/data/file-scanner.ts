@@ -19,11 +19,7 @@ export type ReaddirFn = (
 ) => Result<Array<{ name: string; isDirectory: () => boolean; isFile: () => boolean }>>;
 
 export function listDirectoryEntries(path: string): Result<string[]> {
-  try {
-    return ok(readdirSync(path));
-  } catch (error) {
-    return err('IO_ERROR', `Cannot read directory "${path}"`, error);
-  }
+  return resultFrom(() => readdirSync(path), 'IO_ERROR', `Cannot read directory "${path}"`);
 }
 
 export function statPath(path: string): Result<{ isDirectory: boolean; isFile: boolean; bytes: number }> {
