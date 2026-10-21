@@ -69,6 +69,16 @@ export function collectFilesFromFs(
       }
     }
   }
+  result.sort((a, b) => a.localeCompare(b, 'en'));
+  return ok(result);
+}
+
+export function collectFiles(
+  dir: string,
+  config: AppConfig,
+  readdir: ReaddirFn = (path, withFileTypes) => withFileTypes ? readdirWithTypes(path) : readdirNames(path),
+): Result<string[]> {
+  return collectFilesFromFs(dir, config, readdir);
 }
 
 export function scanMarkdownFiles(
