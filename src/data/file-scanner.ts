@@ -1,6 +1,6 @@
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
-import { err, ok, type Result } from '../shared/errors.ts';
+import { ok, resultFrom, type Result } from '../shared/result.ts';
 import type { AppConfig } from '../shared/types.ts';
 
 export interface ScannedFile {
