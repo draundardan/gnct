@@ -25,9 +25,49 @@ export function listDirectoryEntries(path: string): Result<string[]> {
 export function statPath(path: string): Result<{ isDirectory: boolean; isFile: boolean; bytes: number }> {
   return resultFrom(() => {
     const stats = statSync(path);
-    return ok({ isDirectory: stats.isDirectory(), isFile: stats.isFile(), bytes: stats.size });
-  } catch (error) {
-    return err('IO_ERROR', `Cannot stat path "${path}"`, error);
+    return { isDirectory: stats.isDirectory(), isFile: stats.isFile(), bytes: stats.size };
+  }, 'IO_ERROR', `Cannot stat path "${path}"`);
+}
+
+function readdirWithTypes(path: string): Result<Array<{ name: string; isDirectory: () => boolean; isFile: () => boolean }>> {
+  return resultFrom(
+    () => readdirSync(path, { withFileTypes: true }),
+    'IO_ERROR',
+    `Cannot read directory "${path}"`,
+  );
+}
+
+function readdirNames(path: string): Result<Array<{ name: string; isDirectory: () => boolean; isFile: () => boolean }>> {
+  return resultFrom(
+    () => readdirSync(path).map((name) => ({ name, isDirectory: () => false, isFile: () => true })),
+    'IO_ERROR',
+    `Cannot read directory "${path}"`,
+  );
+}
+
+export function collectFilesFromFs(
+  dir: string,
+  config: AppConfig,
+  readdir: ReaddirFn,
+): Result<string[]> {
+  const result: string[] = [];
+  const stack: string[] = [dir];
+  const visited = new Set<string>();
+  while (stack.length > 0) {
+    const current = stack.pop() ?? dir;
+    if (visited.has(current)) continue;
+    visited.add(current);
+    const listing = readdir(current, true);
+    if (!listing.ok) return listing;
+    for (const entry of listing.value) {
+      if (config.respectHiddenDirectories && entry.name.startsWith('.')) continue;
+      const fullPath = join(current, entry.name);
+      if (entry.isDirectory()) {
+        stack.push(fullPath);
+      } else if (entry.isFile() && hasMarkdownExtension(entry.name)) {
+        result.push(toPosixPath(fullPath));
+      }
+    }
   }
 }
 
