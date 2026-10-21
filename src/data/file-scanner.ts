@@ -111,7 +111,7 @@ export function scanMarkdownFiles(
       } else if (info.value.isFile && hasMarkdownExtension(name)) {
         found.push({
           fileName: name,
-          relativePath: relative(root, fullPath).split(sep).join('/'),
+          relativePath: toPosixPath(relative(root, fullPath)),
           absolutePath: fullPath,
           bytes: info.value.bytes,
         });
