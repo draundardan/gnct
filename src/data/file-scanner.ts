@@ -108,7 +108,7 @@ export function scanMarkdownFiles(
       if (!info.ok) return info;
       if (info.value.isDirectory) {
         stack.push(fullPath);
-      } else if (info.value.isFile && name.toLowerCase().endsWith('.md')) {
+      } else if (info.value.isFile && hasMarkdownExtension(name)) {
         found.push({
           fileName: name,
           relativePath: relative(root, fullPath).split(sep).join('/'),
