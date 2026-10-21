@@ -33,7 +33,7 @@ export function summarizeArticle(record: DocumentRecord, article: ParsedArticle)
     datePart: article.datePart,
     column: article.column,
     topic: article.topic,
-    summaryExcerpt: excerpt,
+    summaryExcerpt: truncateText(article.summary, SUMMARY_EXCERPT_LENGTH),
     sourceCount: article.sourceUrls.length,
     sectionCount: article.sections.length,
   };
