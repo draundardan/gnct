@@ -64,8 +64,8 @@ export function buildArticleIndex(records: DocumentRecord[]): Result<ArticleInde
 function buildArticleText(record: DocumentRecord): string {
   return [
     record.title,
-    `更新时间：${record.updatedAt}`,
-    `栏目：${record.column} 主题：${record.topic}`,
+    `${UPDATED_AT_LABEL}${record.updatedAt}`,
+    `${COLUMN_LABEL}${record.column} ${TOPIC_LABEL}${record.topic}`,
     '',
     '摘要',
     record.summary,
