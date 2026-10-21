@@ -1,4 +1,4 @@
-import { err, ok, type Result } from '../shared/errors.ts';
+import { err, ok, type Result } from '../shared/result.ts';
 import type { DocumentRecord } from '../shared/types.ts';
 import { parseArticle, type ParsedArticle } from './document-parser.ts';
 
