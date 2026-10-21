@@ -1,6 +1,13 @@
 import { err, ok, type Result } from '../shared/result.ts';
 import type { DocumentRecord } from '../shared/types.ts';
-import { parseArticle, type ParsedArticle } from './document-parser.ts';
+import {
+  COLUMN_LABEL,
+  SUMMARY_EXCERPT_LENGTH,
+  TOPIC_LABEL,
+  UPDATED_AT_LABEL,
+} from '../shared/constants.ts';
+import { truncateText } from '../shared/utils.ts';
+import { parseArticle, type ParsedArticle } from '../validation/article-parser.ts';
 
 export interface ArticleSummary {
   id: string;
