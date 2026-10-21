@@ -2,6 +2,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { ok, resultFrom, type Result } from '../shared/result.ts';
 import type { AppConfig } from '../shared/types.ts';
+import { hasMarkdownExtension, toPosixPath, stripUndefined } from '../shared/utils.ts';
 
 export interface ScannedFile {
   fileName: string;
@@ -12,6 +13,10 @@ export interface ScannedFile {
 
 export type DirectoryLister = (path: string) => Result<string[]>;
 export type FileStatGetter = (path: string) => Result<{ isDirectory: boolean; isFile: boolean; bytes: number }>;
+export type ReaddirFn = (
+  path: string,
+  withFileTypes: boolean,
+) => Result<Array<{ name: string; isDirectory: () => boolean; isFile: () => boolean }>>;
 
 export function listDirectoryEntries(path: string): Result<string[]> {
   try {
