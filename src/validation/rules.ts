@@ -1,4 +1,3 @@
-import { err, ok, type Result } from '../shared/errors.ts';
 import type { AppConfig, ValidationIssue } from '../shared/types.ts';
 
 export const DOCUMENT_ID_PATTERN = /^[a-z]{5}-\d{5}$/;
