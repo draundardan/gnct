@@ -7,7 +7,6 @@ import type { AppConfig, DocumentRecord, ValidationIssue } from '../shared/types
 import { extractDocumentLines } from './parse-lines.ts';
 import {
   issue,
-  splitNonEmptyLines,
   validateDocumentSize,
   validateSourceUrl,
   validateUpdatedAt,
