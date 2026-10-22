@@ -65,7 +65,6 @@ export function parseDocument(input: DocumentInput, config: AppConfig): Result<P
   for (const line of extracted.lines) {
     if (!line.startsWith(SOURCE_LINE_PREFIX)) continue;
     const url = line.slice(SOURCE_LINE_PREFIX.length).trim();
-    if (url.length > 0) sourceUrls.push(url);
     const urlIssue = validateSourceUrl(url, path);
     if (urlIssue) issues.push(urlIssue);
   }
