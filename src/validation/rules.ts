@@ -1,4 +1,12 @@
 import type { AppConfig, ValidationIssue } from '../shared/types.ts';
+import {
+  DOCUMENT_ID_PATTERN,
+  HEADER_COLUMN_PATTERN,
+  MIN_DOCUMENT_BYTES,
+  SOURCE_LINE_PREFIX,
+  UPDATED_AT_PATTERN,
+} from '../shared/constants.ts';
+import { err, ok, type Result } from '../shared/result.ts';
 
 export const DOCUMENT_ID_PATTERN = /^[a-z]{5}-\d{5}$/;
 export const UPDATED_AT_PATTERN = /^更新时间：(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/;
