@@ -20,17 +20,6 @@ export interface UpdatedAtParts {
   datePart: string;
 }
 
-export function normalizeLineEndings(input: string): string {
-  return input.replace(/\r\n?/g, '\n');
-}
-
-export function splitNonEmptyLines(input: string): string[] {
-  return normalizeLineEndings(input)
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
-}
-
 export function isValidCalendarDateTime(
   year: number,
   month: number,
