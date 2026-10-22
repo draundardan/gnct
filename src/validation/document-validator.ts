@@ -41,8 +41,8 @@ export function parseDocument(input: DocumentInput, config: AppConfig): Result<P
   const sizeIssue = validateDocumentSize(input.bytes, config, path);
   if (sizeIssue) issues.push(sizeIssue);
 
-  const lines = splitNonEmptyLines(input.content);
-  const title = lines[0] ?? '';
+  const extracted = extractDocumentLines(input.content);
+  const { title, column, topic, summary, sourceUrls } = extracted;
   if (title.length === 0) {
     issues.push(issue('MISSING_TITLE', path, 'Document title line is empty'));
   }
