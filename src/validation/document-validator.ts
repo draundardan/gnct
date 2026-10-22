@@ -62,8 +62,7 @@ export function parseDocument(input: DocumentInput, config: AppConfig): Result<P
     issues.push(issue('MISSING_SUMMARY', path, 'Missing or empty 摘要 section'));
   }
 
-  const sourceUrls: string[] = [];
-  for (const line of lines) {
+  for (const line of extracted.lines) {
     if (!line.startsWith(SOURCE_LINE_PREFIX)) continue;
     const url = line.slice(SOURCE_LINE_PREFIX.length).trim();
     if (url.length > 0) sourceUrls.push(url);
