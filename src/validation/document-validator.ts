@@ -1,6 +1,5 @@
 import {
   DOCUMENT_ID_PATTERN,
-  HEADER_COLUMN_PATTERN,
   SOURCE_LINE_PREFIX,
   issue,
   splitNonEmptyLines,
