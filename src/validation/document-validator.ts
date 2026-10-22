@@ -1,6 +1,11 @@
 import {
   DOCUMENT_ID_PATTERN,
   SOURCE_LINE_PREFIX,
+} from '../shared/constants.ts';
+import { err, ok, type Result } from '../shared/result.ts';
+import type { AppConfig, DocumentRecord, ValidationIssue } from '../shared/types.ts';
+import { extractDocumentLines } from './parse-lines.ts';
+import {
   issue,
   splitNonEmptyLines,
   validateDocumentSize,
