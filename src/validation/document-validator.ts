@@ -58,14 +58,6 @@ export function parseDocument(input: DocumentInput, config: AppConfig): Result<P
   if (column.length === 0) {
     issues.push(issue('MISSING_COLUMN', path, 'Missing "栏目：... 主题：..." metadata line'));
   }
-
-  const summaryIndex = lines.indexOf('摘要');
-  const bodyIndex = lines.indexOf('正文');
-  let summary = '';
-  if (summaryIndex >= 0) {
-    const end = bodyIndex > summaryIndex ? bodyIndex : summaryIndex + 5;
-    summary = lines.slice(summaryIndex + 1, end).join('\n').trim();
-  }
   if (summary.length === 0) {
     issues.push(issue('MISSING_SUMMARY', path, 'Missing or empty 摘要 section'));
   }
