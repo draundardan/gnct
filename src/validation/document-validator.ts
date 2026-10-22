@@ -55,9 +55,6 @@ export function parseDocument(input: DocumentInput, config: AppConfig): Result<P
     updatedAt = updatedAtResult.value.dateTime;
   }
 
-  const headerMatch = lines[2] === undefined ? null : HEADER_COLUMN_PATTERN.exec(lines[2]);
-  const column = headerMatch?.[1]?.trim() ?? '';
-  const topic = headerMatch?.[2]?.trim() ?? '';
   if (column.length === 0) {
     issues.push(issue('MISSING_COLUMN', path, 'Missing "栏目：... 主题：..." metadata line'));
   }
