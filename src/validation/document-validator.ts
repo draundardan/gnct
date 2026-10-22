@@ -50,7 +50,7 @@ export function parseDocument(input: DocumentInput, config: AppConfig): Result<P
   const updatedAtResult = validateUpdatedAt(extracted.lines[1], path);
   let updatedAt = '';
   if (!updatedAtResult.ok) {
-    issues.push(issue(updatedAtResult.error.code as 'INVALID_UPDATED_AT', path, updatedAtResult.error.message));
+    issues.push(issue('INVALID_UPDATED_AT', path, updatedAtResult.error.message));
   } else {
     updatedAt = updatedAtResult.value.dateTime;
   }
