@@ -23,7 +23,19 @@ export type IssueCode =
   | 'INVALID_CONFIG'
   | 'IO_ERROR';
 
-export type ErrorCode = IssueCode | 'CLI_ERROR' | 'REPORT_ERROR';
+export type ErrorCode =
+  | IssueCode
+  | 'INVALID_INPUT'
+  | 'INVALID_TYPE'
+  | 'OUT_OF_RANGE'
+  | 'INVALID_ENUM'
+  | 'INVALID_IDEMPOTENCY_KEY'
+  | 'IDEMPOTENCY_CONFLICT'
+  | 'INVALID_STATE'
+  | 'CLI_ERROR'
+  | 'REPORT_ERROR';
+
+export type ErrorContext = Record<string, unknown>;
 
 export interface ValidationIssue {
   code: IssueCode;
