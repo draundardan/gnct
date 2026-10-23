@@ -77,7 +77,7 @@ export function validateDocumentSize(
   config: AppConfig,
   path: string,
 ): ValidationIssue | null {
-  if (bytes > config.maxFileBytes || bytes <= 0) {
+  if (!Number.isFinite(bytes) || bytes > config.maxFileBytes || bytes < MIN_DOCUMENT_BYTES) {
     return issue(
       'FILE_TOO_LARGE',
       path,
