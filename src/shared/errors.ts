@@ -1,6 +1,11 @@
 import type { ErrorCode, ErrorContext } from './types.ts';
 
-export type { ErrorCode } from './types.ts';
+export type { ErrorCode, ErrorContext } from './types.ts';
+
+export interface ErrorOptions {
+  context?: ErrorContext;
+  cause?: unknown;
+}
 
 export class AppError extends Error {
   readonly code: ErrorCode;
