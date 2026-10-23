@@ -81,7 +81,7 @@ export function validateDocumentSize(
     return issue(
       'FILE_TOO_LARGE',
       path,
-      `Document size ${bytes} bytes is outside allowed range (1..${config.maxFileBytes})`,
+      `Document size ${bytes} bytes is outside allowed range (${MIN_DOCUMENT_BYTES}..${config.maxFileBytes})`,
     );
   }
   return null;
