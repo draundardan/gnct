@@ -12,8 +12,9 @@ export class AppError extends Error {
   readonly context: Readonly<ErrorContext>;
   readonly cause?: unknown;
 
-  constructor(code: ErrorCode, message: string, cause?: unknown) {
-    super(message, cause === undefined ? undefined : { cause });
+  constructor(code: ErrorCode, message: string, options: ErrorOptions | unknown = {}) {
+    const normalized = isErrorOptions(options) ? options : { cause: options };
+    super(message, normalized.cause === undefined ? undefined : { cause: normalized.cause });
     this.name = 'AppError';
     this.code = code;
     this.cause = cause;
