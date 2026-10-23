@@ -17,7 +17,24 @@ export class AppError extends Error {
     super(message, normalized.cause === undefined ? undefined : { cause: normalized.cause });
     this.name = 'AppError';
     this.code = code;
-    this.cause = cause;
+    this.context = Object.freeze({ ...(normalized.context ?? {}) });
+    this.cause = normalized.cause;
+  }
+
+  withContext(extra: ErrorContext): AppError {
+    return new AppError(this.code, this.message, {
+      context: { ...this.context, ...extra },
+      cause: this.cause,
+    });
+  }
+
+  toJSON(): { name: string; code: ErrorCode; message: string; context: ErrorContext } {
+    return {
+      name: this.name,
+      code: this.code,
+      message: this.message,
+      context: { ...this.context },
+    };
   }
 }
 
