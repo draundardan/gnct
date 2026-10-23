@@ -9,6 +9,7 @@ export interface ErrorOptions {
 
 export class AppError extends Error {
   readonly code: ErrorCode;
+  readonly context: Readonly<ErrorContext>;
   readonly cause?: unknown;
 
   constructor(code: ErrorCode, message: string, cause?: unknown) {
