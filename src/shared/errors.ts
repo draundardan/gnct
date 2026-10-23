@@ -1,4 +1,4 @@
-import type { ErrorCode } from './types.ts';
+import type { ErrorCode, ErrorContext } from './types.ts';
 
 export type { ErrorCode } from './types.ts';
 
