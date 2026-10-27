@@ -38,6 +38,13 @@ export class AppError extends Error {
   }
 }
 
+function isErrorOptions(value: unknown): value is ErrorOptions {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    && ('context' in value || 'cause' in value)
+    && !(value instanceof Error)
+    && !('code' in value);
+}
+
 export function isAppError(value: unknown): value is AppError {
   return value instanceof AppError;
 }
