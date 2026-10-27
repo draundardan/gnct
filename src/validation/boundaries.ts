@@ -1,0 +1,35 @@
+import { err, ok, type Result } from '../shared/result.ts';
+import type { ErrorContext } from '../shared/types.ts';
+
+export const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+
+export function mergeContext(
+  base: ErrorContext = {},
+  extra: ErrorContext = {},
+): ErrorContext {
+  return { ...base, ...extra };
+}
+
+export function requireDefined<T>(
+  value: T | null | undefined,
+  label: string,
+  context: ErrorContext = {},
+): Result<T> {
+  if (value === null || value === undefined) {
+    return err('INVALID_INPUT', `${label} must not be null or undefined`, { context: { field: label, ...context } });
+  }
+  return ok(value);
+}
+
+export function requireString(
+  value: unknown,
+  label: string,
+  context: ErrorContext = {},
+): Result<string> {
+  if (typeof value !== 'string') {
+    return err('INVALID_TYPE', `${label} must be a string`, {
+      context: { field: label, receivedType: typeof value, ...context },
+    });
+  }
+  return ok(value);
+}
