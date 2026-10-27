@@ -57,9 +57,10 @@ export function resultFrom<T>(
   try {
     return ok(action());
   } catch (error) {
-    const message = context === undefined
-      ? (error instanceof Error ? error.message : String(error))
-      : `${context}: ${error instanceof Error ? error.message : String(error)}`;
-    return err(code, message, error);
+    const errorContext = typeof context === 'string' ? { detail: context } : context;
+    const message = typeof context === 'string'
+      ? `${context}: ${error instanceof Error ? error.message : String(error)}`
+      : (error instanceof Error ? error.message : String(error));
+    return err(code, message, { context: errorContext ?? {}, cause: error });
   }
 }
