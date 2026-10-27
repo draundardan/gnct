@@ -49,10 +49,18 @@ export function isAppError(value: unknown): value is AppError {
   return value instanceof AppError;
 }
 
-export function toAppError(value: unknown, fallbackCode: ErrorCode = 'IO_ERROR'): AppError {
-  if (isAppError(value)) return value;
-  if (value instanceof Error) return new AppError(fallbackCode, value.message, value);
-  return new AppError(fallbackCode, String(value));
+export function toAppError(
+  value: unknown,
+  fallbackCode: ErrorCode = 'IO_ERROR',
+  context: ErrorContext = {},
+): AppError {
+  if (isAppError(value)) {
+    return Object.keys(context).length > 0 ? value.withContext(context) : value;
+  }
+  if (value instanceof Error) {
+    return new AppError(fallbackCode, value.message, { context, cause: value });
+  }
+  return new AppError(fallbackCode, String(value), { context });
 }
 
 export function formatError(value: unknown, includeStack = false): string {
