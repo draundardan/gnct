@@ -52,7 +52,7 @@ export function unwrapOr<T>(result: Result<T>, fallback: T): T {
 export function resultFrom<T>(
   action: () => T,
   code: ErrorCode = 'IO_ERROR',
-  context?: string,
+  context?: string | ErrorContext,
 ): Result<T> {
   try {
     return ok(action());
