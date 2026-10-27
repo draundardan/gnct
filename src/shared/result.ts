@@ -1,5 +1,5 @@
-import { AppError } from './errors.ts';
-import type { ErrorCode } from './types.ts';
+import { AppError, type ErrorOptions } from './errors.ts';
+import type { ErrorCode, ErrorContext } from './types.ts';
 
 export type Result<T> =
   | { ok: true; value: T }
