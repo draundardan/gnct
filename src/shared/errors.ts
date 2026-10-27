@@ -65,7 +65,11 @@ export function toAppError(
 
 export function formatError(value: unknown, includeStack = false): string {
   const error = toAppError(value);
-  const base = `[${error.code}] ${error.message}`;
+  const contextKeys = Object.keys(error.context);
+  const contextPart = contextKeys.length > 0
+    ? ` ${JSON.stringify(error.context)}`
+    : '';
+  const base = `[${error.code}] ${error.message}${contextPart}`;
   if (includeStack && error.stack) return `${base}\n${error.stack}`;
   return base;
 }
