@@ -9,8 +9,12 @@ export function ok<T>(value: T): Result<T> {
   return { ok: true, value };
 }
 
-export function err<T = never>(code: ErrorCode, message: string, cause?: unknown): Result<T> {
-  return { ok: false, error: new AppError(code, message, cause) };
+export function err<T = never>(
+  code: ErrorCode,
+  message: string,
+  options?: ErrorOptions | unknown,
+): Result<T> {
+  return { ok: false, error: new AppError(code, message, options) };
 }
 
 export function failure<T = never>(error: AppError): Result<T> {
