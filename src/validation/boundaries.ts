@@ -33,3 +33,31 @@ export function requireString(
   }
   return ok(value);
 }
+
+export function requireNonEmptyString(
+  value: unknown,
+  label: string,
+  context: ErrorContext = {},
+): Result<string> {
+  const checked = requireString(value, label, context);
+  if (!checked.ok) return checked;
+  if (checked.value.trim().length === 0) {
+    return err('INVALID_INPUT', `${label} must be a non-empty string`, {
+      context: { field: label, ...context },
+    });
+  }
+  return ok(checked.value);
+}
+
+export function requireBoolean(
+  value: unknown,
+  label: string,
+  context: ErrorContext = {},
+): Result<boolean> {
+  if (typeof value !== 'boolean') {
+    return err('INVALID_TYPE', `${label} must be a boolean`, {
+      context: { field: label, receivedType: typeof value, ...context },
+    });
+  }
+  return ok(value);
+}
