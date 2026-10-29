@@ -61,3 +61,35 @@ export function requireBoolean(
   }
   return ok(value);
 }
+
+export function requireArray<T>(
+  value: unknown,
+  label: string,
+  context: ErrorContext = {},
+  guard?: (item: unknown) => item is T,
+): Result<T[]> {
+  if (!Array.isArray(value)) {
+    return err('INVALID_TYPE', `${label} must be an array`, {
+      context: { field: label, receivedType: typeof value, ...context },
+    });
+  }
+  if (guard && !value.every(guard)) {
+    return err('INVALID_TYPE', `${label} contains an item of an invalid type`, {
+      context: { field: label, ...context },
+    });
+  }
+  return ok(value as T[]);
+}
+
+export function requireNumber(
+  value: unknown,
+  label: string,
+  context: ErrorContext = {},
+): Result<number> {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return err('INVALID_TYPE', `${label} must be a finite number`, {
+      context: { field: label, receivedType: typeof value, ...context },
+    });
+  }
+  return ok(value);
+}
