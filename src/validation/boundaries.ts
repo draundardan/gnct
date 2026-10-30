@@ -116,3 +116,36 @@ export function requireIntegerInRange(
   return ok(checked.value);
 }
 
+export function requireEnum<T extends string>(
+  value: unknown,
+  allowed: readonly T[],
+  label: string,
+  context: ErrorContext = {},
+): Result<T> {
+  if (typeof value !== 'string') {
+    return err('INVALID_TYPE', `${label} must be a string enum`, {
+      context: { field: label, receivedType: typeof value, ...context },
+    });
+  }
+  if (!allowed.includes(value as T)) {
+    return err('INVALID_ENUM', `${label} must be one of: ${allowed.join(', ')}`, {
+      context: { field: label, value, allowed: [...allowed], ...context },
+    });
+  }
+  return ok(value as T);
+}
+
+export function requireIdempotencyKey(
+  key: unknown,
+  context: ErrorContext = {},
+): Result<string> {
+  const checked = requireNonEmptyString(key, 'idempotencyKey', context);
+  if (!checked.ok) return checked;
+  const trimmed = checked.value.trim();
+  if (!IDEMPOTENCY_KEY_PATTERN.test(trimmed)) {
+    return err('INVALID_IDEMPOTENCY_KEY', `Invalid idempotencyKey: "${trimmed}"`, {
+      context: { field: 'idempotencyKey', pattern: IDEMPOTENCY_KEY_PATTERN.source, ...context },
+    });
+  }
+  return ok(trimmed);
+}
