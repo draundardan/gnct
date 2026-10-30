@@ -93,3 +93,26 @@ export function requireNumber(
   }
   return ok(value);
 }
+
+export function requireIntegerInRange(
+  value: unknown,
+  label: string,
+  minimum: number,
+  maximum: number,
+  context: ErrorContext = {},
+): Result<number> {
+  const checked = requireNumber(value, label, context);
+  if (!checked.ok) return checked;
+  if (!Number.isSafeInteger(checked.value)) {
+    return err('OUT_OF_RANGE', `${label} must be a safe integer`, {
+      context: { field: label, value: checked.value, ...context },
+    });
+  }
+  if (checked.value < minimum || checked.value > maximum) {
+    return err('OUT_OF_RANGE', `${label} must be between ${minimum} and ${maximum}, received ${checked.value}`, {
+      context: { field: label, value: checked.value, min: minimum, max: maximum, ...context },
+    });
+  }
+  return ok(checked.value);
+}
+
