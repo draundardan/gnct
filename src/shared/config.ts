@@ -1,4 +1,4 @@
-import { CONFIG_LIMITS, DEFAULT_CONFIG } from './constants.ts';
+import { CONFIG_LIMITS, DEGRADATION_MODES, DEFAULT_CONFIG, DEFAULT_DATA_CONFIG } from './constants.ts';
 import { AppError } from './errors.ts';
 import { err, ok, type Result } from './result.ts';
 import { assertSafeInteger, stripUndefined } from './utils.ts';
