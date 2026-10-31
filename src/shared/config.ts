@@ -15,6 +15,15 @@ export interface ConfigOverrides {
   respectHiddenDirectories?: boolean;
 }
 
+export interface DataConfigOverrides {
+  timeoutMs?: number;
+  retries?: number;
+  retryDelayMs?: number;
+  maxPayloadBytes?: number;
+  degradation?: DegradationMode;
+  cacheEnabled?: boolean;
+}
+
 export function validateConfig(config: AppConfig): Result<AppConfig> {
   if (typeof config.rootDir !== 'string' || config.rootDir.trim().length === 0) {
     return err('INVALID_CONFIG', 'rootDir must be a non-empty string');
