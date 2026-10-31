@@ -2,7 +2,7 @@ import { CONFIG_LIMITS, DEGRADATION_MODES, DEFAULT_CONFIG, DEFAULT_DATA_CONFIG }
 import { AppError } from './errors.ts';
 import { err, ok, type Result } from './result.ts';
 import { assertSafeInteger, stripUndefined } from './utils.ts';
-import type { AppConfig } from './types.ts';
+import type { AppConfig, DataAccessConfig, DegradationMode } from './types.ts';
 
 export { DEFAULT_CONFIG } from './constants.ts';
 
