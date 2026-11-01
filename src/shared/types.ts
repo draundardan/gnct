@@ -23,6 +23,15 @@ export type IssueCode =
   | 'INVALID_CONFIG'
   | 'IO_ERROR';
 
+export type DataErrorCode =
+  | 'DATA_CONNECTION_FAILED'
+  | 'DATA_TIMEOUT'
+  | 'DATA_CORRUPTED'
+  | 'DATA_ROLLBACK_FAILED'
+  | 'DATA_UNAVAILABLE'
+  | 'DUPLICATE_KEY'
+  | 'CACHE_ERROR';
+
 export type ErrorCode =
   | IssueCode
   | 'INVALID_INPUT'
