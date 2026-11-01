@@ -20,6 +20,10 @@ export const CONFIG_LIMITS = {
   batchSize: { min: 1, max: 10_000 },
   maxFileBytes: { min: 1, max: 64 * 1024 * 1024 },
   maxSourceUrls: { min: 0, max: 100_000 },
+  timeoutMs: { min: 1, max: 600_000 },
+  retries: { min: 0, max: 10 },
+  retryDelayMs: { min: 0, max: 30_000 },
+  maxPayloadBytes: { min: 1, max: 64 * 1024 * 1024 },
 } as const;
 
 export const DEFAULT_CONFIG: Readonly<AppConfig> = Object.freeze({
