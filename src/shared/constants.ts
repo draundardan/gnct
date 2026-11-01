@@ -26,6 +26,17 @@ export const CONFIG_LIMITS = {
   maxPayloadBytes: { min: 1, max: 64 * 1024 * 1024 },
 } as const;
 
+export const DEGRADATION_MODES: readonly DegradationMode[] = ['fail-fast', 'fallback', 'pass-through'];
+
+export const DEFAULT_DATA_CONFIG: Readonly<DataAccessConfig> = Object.freeze({
+  timeoutMs: 5_000,
+  retries: 2,
+  retryDelayMs: 20,
+  maxPayloadBytes: 2 * 1024 * 1024,
+  degradation: 'fail-fast',
+  cacheEnabled: true,
+});
+
 export const DEFAULT_CONFIG: Readonly<AppConfig> = Object.freeze({
   rootDir: '.',
   batchSize: 60,
