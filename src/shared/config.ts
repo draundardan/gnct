@@ -58,6 +58,43 @@ export function loadConfig(overrides: ConfigOverrides = {}): Result<AppConfig> {
   return validateConfig({ ...DEFAULT_CONFIG, ...stripUndefined(overrides) });
 }
 
+export function validateDataConfig(config: DataAccessConfig): Result<DataAccessConfig> {
+  const numericFields: Array<[keyof DataAccessConfig, number]> = [
+    ['timeoutMs', CONFIG_LIMITS.timeoutMs.max],
+    ['retries', CONFIG_LIMITS.retries.max],
+    ['retryDelayMs', CONFIG_LIMITS.retryDelayMs.max],
+    ['maxPayloadBytes', CONFIG_LIMITS.maxPayloadBytes.max],
+  ];
+  for (const [key, max] of numericFields) {
+    const limits = CONFIG_LIMITS[key as keyof typeof CONFIG_LIMITS];
+    try {
+      assertSafeInteger(config[key] as number, key, limits.min, Math.min(max, limits.max));
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof AppError
+          ? error.withContext({ layer: 'data' })
+          : new AppError('INVALID_CONFIG', String(error), error),
+      };
+    }
+  }
+  if (!DEGRADATION_MODES.includes(config.degradation)) {
+    return err('INVALID_CONFIG', `degradation must be one of: ${DEGRADATION_MODES.join(', ')}`, {
+      context: { layer: 'data', field: 'degradation', value: config.degradation },
+    });
+  }
+  if (typeof config.cacheEnabled !== 'boolean') {
+    return err('INVALID_CONFIG', 'cacheEnabled must be a boolean', {
+      context: { layer: 'data', field: 'cacheEnabled' },
+    });
+  }
+  return ok({ ...config });
+}
+
+export function loadDataConfig(overrides: DataConfigOverrides = {}): Result<DataAccessConfig> {
+  return validateDataConfig({ ...DEFAULT_DATA_CONFIG, ...stripUndefined(overrides) });
+}
+
 export function parseIntegerOption(raw: string | undefined, label: string): Result<number> {
   if (raw === undefined || raw.trim() === '') {
     return err('INVALID_CONFIG', `${label} requires a numeric value`);
