@@ -1,4 +1,4 @@
-import type { AppConfig } from './types.ts';
+import type { AppConfig, DataAccessConfig, DegradationMode } from './types.ts';
 
 export const MARKDOWN_EXTENSION = '.md';
 export const UPDATED_AT_LABEL = '更新时间：';
