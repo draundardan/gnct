@@ -145,3 +145,45 @@ export function resolveConfigFromEnv(
 
   return loadConfig({ ...envOverrides, ...stripUndefined(overrides) });
 }
+
+const DATA_ENV_KEYS: ReadonlyArray<[string, keyof DataConfigOverrides]> = [
+  ['GNCT_DATA_TIMEOUT_MS', 'timeoutMs'],
+  ['GNCT_DATA_RETRIES', 'retries'],
+  ['GNCT_DATA_RETRY_DELAY_MS', 'retryDelayMs'],
+  ['GNCT_DATA_MAX_PAYLOAD_BYTES', 'maxPayloadBytes'],
+];
+
+export function resolveDataConfigFromEnv(
+  env: NodeJS.ProcessEnv = process.env,
+  overrides: DataConfigOverrides = {},
+): Result<DataAccessConfig> {
+  const dataOverrides: DataConfigOverrides = {};
+  for (const [envKey, key] of DATA_ENV_KEYS) {
+    const raw = env[envKey];
+    if (raw === undefined) continue;
+    const parsed = parseIntegerOption(raw, envKey);
+    if (!parsed.ok) return parsed;
+    dataOverrides[key] = parsed.value;
+  }
+  if (env.GNCT_DATA_DEGRADATION !== undefined) {
+    const parsed = requireDegradationMode(env.GNCT_DATA_DEGRADATION);
+    if (!parsed.ok) return parsed;
+    dataOverrides.degradation = parsed.value;
+  }
+  if (env.GNCT_DATA_CACHE_ENABLED !== undefined) {
+    const parsed = parseBooleanOption(env.GNCT_DATA_CACHE_ENABLED, 'GNCT_DATA_CACHE_ENABLED');
+    if (!parsed.ok) return parsed;
+    dataOverrides.cacheEnabled = parsed.value;
+  }
+  return loadDataConfig({ ...dataOverrides, ...stripUndefined(overrides) });
+}
+
+function requireDegradationMode(raw: string): Result<DegradationMode> {
+  const value = raw.trim();
+  if (DEGRADATION_MODES.includes(value as DegradationMode)) {
+    return ok(value as DegradationMode);
+  }
+  return err('INVALID_CONFIG', `GNCT_DATA_DEGRADATION must be one of: ${DEGRADATION_MODES.join(', ')}`, {
+    context: { field: 'degradation', value: raw },
+  });
+}
