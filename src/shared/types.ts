@@ -34,6 +34,7 @@ export type DataErrorCode =
 
 export type ErrorCode =
   | IssueCode
+  | DataErrorCode
   | 'INVALID_INPUT'
   | 'INVALID_TYPE'
   | 'OUT_OF_RANGE'
