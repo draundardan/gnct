@@ -80,6 +80,23 @@ export interface AppConfig {
   respectHiddenDirectories: boolean;
 }
 
+export type DegradationMode = 'fail-fast' | 'fallback' | 'pass-through';
+
+export interface DataAccessConfig {
+  /** Maximum time in milliseconds to wait for a backend or cache operation. */
+  timeoutMs: number;
+  /** Number of retries after a transient connection or timeout failure. */
+  retries: number;
+  /** Base delay in milliseconds between retries (doubled each attempt). */
+  retryDelayMs: number;
+  /** Maximum bytes accepted for a serialized cache payload. */
+  maxPayloadBytes: number;
+  /** Behavior when a backend fails or returns corrupted data. */
+  degradation: DegradationMode;
+  /** Whether to bypass the cache and fall back to the primary backend. */
+  cacheEnabled: boolean;
+}
+
 export interface InventoryStats {
   fileCount: number;
   validCount: number;
