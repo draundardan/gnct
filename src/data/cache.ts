@@ -116,3 +116,91 @@ function isCacheEnvelope(value: unknown): value is CacheEnvelope<unknown> {
     && 'value' in entry && 'storedAt' in entry && 'version' in entry;
 }
 
+export class CacheStore {
+  private readonly backend: CacheBackend;
+  private readonly config: DataAccessConfig;
+  private readonly clock: () => number;
+  private readonly logger?: CacheStoreOptions['logger'];
+
+  constructor(backend: CacheBackend, options: CacheStoreOptions = {}) {
+    this.backend = backend;
+    this.config = options.config ?? {
+      timeoutMs: 5_000,
+      retries: 0,
+      retryDelayMs: 0,
+      maxPayloadBytes: 2 * 1024 * 1024,
+      degradation: 'fail-fast',
+      cacheEnabled: true,
+    };
+    this.clock = options.clock ?? (() => Date.now());
+    this.logger = options.logger;
+  }
+
+  async get<T>(key: string): Promise<Result<CacheEntry<T> | undefined>> {
+    if (!this.config.cacheEnabled) return ok(undefined);
+    const check = validateKey(key);
+    if (!check.ok) return check;
+
+    const raw = await runWithTimeout('cache.get', () => this.backend.get(key), this.config, key);
+    if (!raw.ok) return this.degrade('cache.get', raw.error, undefined);
+    if (raw.value === undefined) return ok(undefined);
+
+    const parsed = parseCacheEntry<T>(raw.value, key);
+    if (!parsed.ok) {
+      await this.invalidate(key);
+      return this.degrade('cache.get', parsed.error, undefined);
+    }
+    return ok(parsed.value);
+  }
+
+  async set<T>(key: string, value: T): Promise<Result<void>> {
+    if (!this.config.cacheEnabled) return ok(undefined);
+    const check = validateKey(key);
+    if (!check.ok) return check;
+
+    const serialized = serializeCacheEntry(key, value, this.config, this.clock());
+    if (!serialized.ok) return this.degrade('cache.set', serialized.error, undefined);
+
+    const written = await runWithTimeout(
+      'cache.set',
+      () => this.backend.set(key, serialized.value),
+      this.config,
+      key,
+    );
+    if (!written.ok) return this.degrade('cache.set', written.error, undefined);
+    return ok(undefined);
+  }
+
+  async delete(key: string): Promise<Result<void>> {
+    const check = validateKey(key);
+    if (!check.ok) return check;
+    const removed = await runWithTimeout('cache.delete', () => this.backend.delete(key), this.config, key);
+    if (!removed.ok) return this.degrade('cache.delete', removed.error, undefined);
+    return ok(undefined);
+  }
+
+  async invalidate(key: string): Promise<void> {
+    try {
+      await runWithTimeout('cache.invalidate', () => this.backend.delete(key), this.config, key);
+    } catch {
+      // Best-effort cleanup of a corrupted entry; original error is preserved.
+    }
+  }
+
+  private degrade<T>(
+    operation: string,
+    error: DataAccessError,
+    fallback: T,
+  ): Result<T> {
+    const degraded = this.config.degradation !== 'fail-fast';
+    this.logger?.warn(`[${error.code}] ${error.message}`, {
+      operation,
+      key: error.key,
+      degraded,
+    });
+    if (!degraded) {
+      return failure(error.withContext({ degraded: false }));
+    }
+    return ok(fallback);
+  }
+}
