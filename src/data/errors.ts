@@ -93,3 +93,29 @@ export function isConnectionFailure(value: unknown): boolean {
   return /connection|connect|econnrefused|econnreset|enotfound|socket|offline|network/i.test(String(value));
 }
 
+export function isTimeoutFailure(value: unknown): boolean {
+  if (value instanceof Error) {
+    const name = value.name.toLowerCase();
+    const message = value.message.toLowerCase();
+    return name.includes('timeout') || /timeout|timed out|deadline|aborted/.test(message);
+  }
+  return /timeout|timed out|deadline|aborted/i.test(String(value));
+}
+
+export function isRetryableDataError(error: DataAccessError): boolean {
+  return error.retryable;
+}
+
+export function classifyDataFailure(
+  value: unknown,
+  options: DataErrorOptions = {},
+): DataAccessError {
+  if (isDataAccessError(value)) return value;
+  if (isTimeoutFailure(value)) {
+    return dataError('DATA_TIMEOUT', toAppError(value).message, { ...options, cause: value });
+  }
+  if (isConnectionFailure(value)) {
+    return dataError('DATA_CONNECTION_FAILED', toAppError(value).message, { ...options, cause: value });
+  }
+  return toDataError(value, 'DATA_UNAVAILABLE', options);
+}
