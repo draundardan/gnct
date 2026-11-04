@@ -84,3 +84,24 @@ export function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+export async function retryDataOperation<T>(
+  operation: string,
+  action: () => Promise<T>,
+  config: DataAccessConfig,
+  options: { key?: string; policy?: RetryPolicy } = {},
+): Promise<Result<T>> {
+  const baseOptions: DataErrorOptions = { operation, key: options.key };
+  const policy = options.policy ?? defaultRetryPolicy(config);
+  let attempt = 0;
+
+  for (;;) {
+    const timed = await runWithTimeout(operation, action, config, options.key);
+    if (timed.ok) return timed;
+    if (!policy(attempt, timed.error)) {
+      return failure(timed.error.withContext({ attempts: attempt + 1 }));
+    }
+    const waitMs = config.retryDelayMs * 2 ** attempt;
+    await delay(waitMs);
+    attempt += 1;
+  }
+}
