@@ -65,3 +65,31 @@ export function dataError(
   return new DataAccessError(code, message, options);
 }
 
+export function toDataError(
+  value: unknown,
+  code: DataErrorCode,
+  options: DataErrorOptions = {},
+): DataAccessError {
+  if (isDataAccessError(value)) {
+    return Object.keys(options).length === 0 ? value : value.withContext(options.context ?? {});
+  }
+  const appError = toAppError(value);
+  const candidate = code === 'DATA_CONNECTION_FAILED' && isConnectionFailure(appError)
+    ? 'DATA_CONNECTION_FAILED'
+    : code;
+  return new DataAccessError(candidate, appError.message, {
+    ...options,
+    cause: value,
+  });
+}
+
+export function isConnectionFailure(value: unknown): boolean {
+  if (value instanceof Error) {
+    const name = value.name.toLowerCase();
+    const message = value.message.toLowerCase();
+    return name.includes('connection')
+      || /connection|connect|econnrefused|econnreset|enotfound|socket|offline|network/.test(message);
+  }
+  return /connection|connect|econnrefused|econnreset|enotfound|socket|offline|network/i.test(String(value));
+}
+
