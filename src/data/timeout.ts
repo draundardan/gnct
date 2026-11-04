@@ -57,3 +57,18 @@ export function withTimeout<T>(
     },
   };
 }
+
+export async function runWithTimeout<T>(
+  operation: string,
+  action: () => Promise<T>,
+  config: Pick<DataAccessConfig, 'timeoutMs'>,
+  key?: string,
+): Promise<Result<T>> {
+  const options: DataErrorOptions = { operation, key };
+  try {
+    const value = await withTimeout(action, config.timeoutMs, options).promise;
+    return { ok: true, value };
+  } catch (error) {
+    return failure(classifyDataFailure(error, options));
+  }
+}
