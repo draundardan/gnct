@@ -62,3 +62,47 @@ export function serializeCacheEntry<T>(
   }
   return ok(serialized);
 }
+
+export function parseCacheEntry<T>(
+  serialized: string,
+  key: string,
+): Result<CacheEntry<T>> {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(serialized);
+  } catch (error) {
+    return failure(
+      dataError('DATA_CORRUPTED', `Corrupted cache payload for "${key}": invalid JSON`, {
+        operation: 'cache.deserialize',
+        key,
+        retryable: false,
+        cause: error,
+      }),
+    );
+  }
+  if (!isCacheEnvelope(parsed) || parsed.key !== key) {
+    return failure(
+      dataError('DATA_CORRUPTED', `Corrupted cache envelope for "${key}"`, {
+        operation: 'cache.deserialize',
+        key,
+        retryable: false,
+      }),
+    );
+  }
+  const entry = parsed.entry;
+  if (
+    typeof entry.storedAt !== 'number' || !Number.isFinite(entry.storedAt)
+    || entry.storedAt < 0
+    || typeof entry.version !== 'number' || !Number.isInteger(entry.version)
+    || entry.version < 1
+  ) {
+    return failure(
+      dataError('DATA_CORRUPTED', `Corrupted cache metadata for "${key}"`, {
+        operation: 'cache.deserialize',
+        key,
+        retryable: false,
+      }),
+    );
+  }
+  return ok({ value: entry.value as T, storedAt: entry.storedAt, version: entry.version });
+}
