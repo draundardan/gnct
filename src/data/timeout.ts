@@ -72,3 +72,15 @@ export async function runWithTimeout<T>(
     return failure(classifyDataFailure(error, options));
   }
 }
+
+export type RetryPolicy = (attempt: number, error: DataAccessError) => boolean;
+
+export function defaultRetryPolicy(config: DataAccessConfig): RetryPolicy {
+  return (attempt, error) => attempt < config.retries && isRetryableDataError(error);
+}
+
+export function delay(ms: number): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
