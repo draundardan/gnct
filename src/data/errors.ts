@@ -52,3 +52,16 @@ export class DataAccessError extends AppError {
     });
   }
 }
+
+export function isDataAccessError(value: unknown): value is DataAccessError {
+  return value instanceof DataAccessError;
+}
+
+export function dataError(
+  code: DataErrorCode,
+  message: string,
+  options: DataErrorOptions = {},
+): DataAccessError {
+  return new DataAccessError(code, message, options);
+}
+
