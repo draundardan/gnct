@@ -106,3 +106,13 @@ export function parseCacheEntry<T>(
   }
   return ok({ value: entry.value as T, storedAt: entry.storedAt, version: entry.version });
 }
+
+function isCacheEnvelope(value: unknown): value is CacheEnvelope<unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const candidate = value as Record<string, unknown>;
+  if (candidate.format !== 'gnct-cache/v1' || typeof candidate.key !== 'string') return false;
+  const entry = candidate.entry;
+  return typeof entry === 'object' && entry !== null && !Array.isArray(entry)
+    && 'value' in entry && 'storedAt' in entry && 'version' in entry;
+}
+
