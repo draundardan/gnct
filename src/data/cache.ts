@@ -204,3 +204,44 @@ export class CacheStore {
     return ok(fallback);
   }
 }
+
+export function validateKey(key: string): Result<string> {
+  if (typeof key !== 'string' || key.trim().length === 0) {
+    return failure(dataError('INVALID_INPUT', 'Cache key must be a non-empty string', {
+      operation: 'cache.key',
+      retryable: false,
+    }));
+  }
+  return ok(key);
+}
+
+export async function readThroughCache<T>(
+  key: string,
+  loader: () => Promise<T>,
+  cache: CacheStore,
+  config: DataAccessConfig,
+): Promise<Result<T>> {
+  const check = validateKey(key);
+  if (!check.ok) return check;
+
+  if (config.cacheEnabled) {
+    const cached = await cache.get<T>(key);
+    if (cached.ok && cached.value !== undefined) {
+      return ok(cached.value.value);
+    }
+    if (!cached.ok && config.degradation === 'fail-fast') {
+      return failure(classifyDataFailure(cached.error, { operation: 'cache.get', key }));
+    }
+  }
+
+  const loaded = await retryDataOperation('backend.load', loader, config, { key });
+  if (!loaded.ok) return loaded;
+
+  if (config.cacheEnabled) {
+    const stored = await cache.set(key, loaded.value);
+    if (!stored.ok && config.degradation === 'fail-fast') {
+      return failure(toDataError(stored.error, 'CACHE_ERROR', { operation: 'cache.set', key }));
+    }
+  }
+  return ok(loaded.value);
+}
