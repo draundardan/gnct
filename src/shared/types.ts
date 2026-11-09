@@ -1,3 +1,5 @@
+import type { AppError } from './errors.ts';
+
 export type ModuleLayer =
   | 'core'
   | 'shared'
