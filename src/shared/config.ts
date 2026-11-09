@@ -11,7 +11,13 @@ import {
 import { AppError } from './errors.ts';
 import { err, ok, type Result } from './result.ts';
 import { assertSafeInteger, stripUndefined } from './utils.ts';
-import type { AppConfig, DataAccessConfig, DegradationMode } from './types.ts';
+import type {
+  AdapterConfig,
+  AppConfig,
+  DataAccessConfig,
+  DegradationMode,
+  RuntimeConfig,
+} from './types.ts';
 
 export { DEFAULT_CONFIG, DEFAULT_DATA_CONFIG } from './constants.ts';
 
