@@ -207,3 +207,141 @@ function requireDegradationMode(raw: string): Result<DegradationMode> {
     context: { field: 'degradation', value: raw },
   });
 }
+
+export interface AdapterConfigOverrides {
+  timeoutMs?: number;
+  retry?: Partial<AdapterConfig['retry']>;
+  circuitBreaker?: Partial<AdapterConfig['circuitBreaker']>;
+  maxConcurrency?: number;
+  enabled?: boolean;
+}
+
+export interface RuntimeConfigOverrides {
+  shutdownTimeoutMs?: number;
+  stageTimeoutMs?: number;
+  failFast?: boolean;
+  continueOnError?: boolean;
+  adapter?: AdapterConfigOverrides;
+}
+
+function assertBoundedInteger(
+  value: unknown,
+  field: string,
+  bounds: { min: number; max: number },
+  layer: string,
+): Result<number> {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
+    return err('INVALID_CONFIG', `${field} must be a safe integer`, {
+      context: { layer, field, value: String(value) },
+    });
+  }
+  try {
+    assertSafeInteger(value, field, bounds.min, bounds.max);
+  } catch (error) {
+    return err('INVALID_CONFIG', error instanceof Error ? error.message : String(error), {
+      context: { layer, field },
+      cause: error,
+    });
+  }
+  return ok(value);
+}
+
+export function validateAdapterConfig(config: AdapterConfig): Result<AdapterConfig> {
+  const numeric: Array<[string, unknown, { min: number; max: number }]> = [
+    ['timeoutMs', config.timeoutMs, INTEGRATION_LIMITS.timeoutMs],
+    ['retry.maxRetries', config.retry.maxRetries, INTEGRATION_LIMITS.maxRetries],
+    ['retry.baseDelayMs', config.retry.baseDelayMs, INTEGRATION_LIMITS.baseDelayMs],
+    ['retry.maxDelayMs', config.retry.maxDelayMs, INTEGRATION_LIMITS.maxDelayMs],
+    ['circuitBreaker.failureThreshold', config.circuitBreaker.failureThreshold, INTEGRATION_LIMITS.failureThreshold],
+    ['circuitBreaker.successThreshold', config.circuitBreaker.successThreshold, INTEGRATION_LIMITS.successThreshold],
+    ['circuitBreaker.resetTimeoutMs', config.circuitBreaker.resetTimeoutMs, INTEGRATION_LIMITS.resetTimeoutMs],
+    ['circuitBreaker.halfOpenMaxCalls', config.circuitBreaker.halfOpenMaxCalls, INTEGRATION_LIMITS.halfOpenMaxCalls],
+    ['maxConcurrency', config.maxConcurrency, INTEGRATION_LIMITS.maxConcurrency],
+  ];
+  for (const [field, value, bounds] of numeric) {
+    const checked = assertBoundedInteger(value, field, bounds, 'integrations');
+    if (!checked.ok) return checked;
+  }
+  if (typeof config.retry.jitter !== 'number' || !Number.isFinite(config.retry.jitter)
+    || config.retry.jitter < INTEGRATION_LIMITS.jitter.min
+    || config.retry.jitter > INTEGRATION_LIMITS.jitter.max) {
+    return err('INVALID_CONFIG', 'retry.jitter must be a number between 0 and 1', {
+      context: { layer: 'integrations', field: 'retry.jitter', value: String(config.retry.jitter) },
+    });
+  }
+  if (typeof config.enabled !== 'boolean') {
+    return err('INVALID_CONFIG', 'enabled must be a boolean', {
+      context: { layer: 'integrations', field: 'enabled' },
+    });
+  }
+  return ok({
+    ...config,
+    retry: { ...config.retry },
+    circuitBreaker: { ...config.circuitBreaker },
+  });
+}
+
+export function loadAdapterConfig(overrides: AdapterConfigOverrides = {}): Result<AdapterConfig> {
+  const merged: AdapterConfig = {
+    ...DEFAULT_ADAPTER_CONFIG,
+    ...stripUndefined(overrides),
+    retry: { ...DEFAULT_ADAPTER_CONFIG.retry, ...stripUndefined(overrides.retry ?? {}) },
+    circuitBreaker: {
+      ...DEFAULT_ADAPTER_CONFIG.circuitBreaker,
+      ...stripUndefined(overrides.circuitBreaker ?? {}),
+    },
+  };
+  return validateAdapterConfig(merged);
+}
+
+export function validateRuntimeConfig(config: RuntimeConfig): Result<RuntimeConfig> {
+  for (const [field, bounds] of [
+    ['shutdownTimeoutMs', RUNTIME_LIMITS.shutdownTimeoutMs],
+    ['stageTimeoutMs', RUNTIME_LIMITS.stageTimeoutMs],
+  ] as const) {
+    const checked = assertBoundedInteger(config[field], field, bounds, 'runtime');
+    if (!checked.ok) return checked;
+  }
+  if (typeof config.failFast !== 'boolean' || typeof config.continueOnError !== 'boolean') {
+    return err('INVALID_CONFIG', 'failFast and continueOnError must be booleans', {
+      context: { layer: 'runtime' },
+    });
+  }
+  if (config.adapter !== undefined) {
+    const adapter = loadAdapterConfig(config.adapter);
+    if (!adapter.ok) return adapter;
+    return ok({ ...config, adapter: adapter.value });
+  }
+  return ok({ ...config });
+}
+
+export function loadRuntimeConfig(overrides: RuntimeConfigOverrides = {}): Result<RuntimeConfig> {
+  return validateRuntimeConfig({ ...DEFAULT_RUNTIME_CONFIG, ...stripUndefined(overrides) });
+}
+
+export function resolveRuntimeConfigFromEnv(
+  env: NodeJS.ProcessEnv = process.env,
+  overrides: RuntimeConfigOverrides = {},
+): Result<RuntimeConfig> {
+  const parsed: RuntimeConfigOverrides = {};
+  for (const [envKey, key] of [
+    ['GNCT_RUNTIME_SHUTDOWN_TIMEOUT_MS', 'shutdownTimeoutMs'],
+    ['GNCT_RUNTIME_STAGE_TIMEOUT_MS', 'stageTimeoutMs'],
+  ] as const) {
+    if (env[envKey] === undefined) continue;
+    const value = parseIntegerOption(env[envKey], envKey);
+    if (!value.ok) return value;
+    parsed[key] = value.value;
+  }
+  if (env.GNCT_RUNTIME_FAIL_FAST !== undefined) {
+    const value = parseBooleanOption(env.GNCT_RUNTIME_FAIL_FAST, 'GNCT_RUNTIME_FAIL_FAST');
+    if (!value.ok) return value;
+    parsed.failFast = value.value;
+  }
+  if (env.GNCT_RUNTIME_CONTINUE_ON_ERROR !== undefined) {
+    const value = parseBooleanOption(env.GNCT_RUNTIME_CONTINUE_ON_ERROR, 'GNCT_RUNTIME_CONTINUE_ON_ERROR');
+    if (!value.ok) return value;
+    parsed.continueOnError = value.value;
+  }
+  return loadRuntimeConfig({ ...parsed, ...stripUndefined(overrides) });
+}
