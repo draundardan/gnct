@@ -19,7 +19,12 @@ import type {
   RuntimeConfig,
 } from './types.ts';
 
-export { DEFAULT_CONFIG, DEFAULT_DATA_CONFIG } from './constants.ts';
+export {
+  DEFAULT_ADAPTER_CONFIG,
+  DEFAULT_CONFIG,
+  DEFAULT_DATA_CONFIG,
+  DEFAULT_RUNTIME_CONFIG,
+} from './constants.ts';
 
 export interface ConfigOverrides {
   rootDir?: string;
