@@ -34,6 +34,67 @@ export const CONFIG_LIMITS = {
 
 export const DEGRADATION_MODES: readonly DegradationMode[] = ['fail-fast', 'fallback', 'pass-through'];
 
+export const INTEGRATION_LIMITS = {
+  timeoutMs: { min: 1, max: 600_000 },
+  maxRetries: { min: 0, max: 10 },
+  baseDelayMs: { min: 0, max: 30_000 },
+  maxDelayMs: { min: 1, max: 120_000 },
+  jitter: { min: 0, max: 1 },
+  failureThreshold: { min: 1, max: 1_000 },
+  successThreshold: { min: 1, max: 100 },
+  resetTimeoutMs: { min: 1, max: 3_600_000 },
+  halfOpenMaxCalls: { min: 1, max: 1_000 },
+  maxConcurrency: { min: 1, max: 1_000 },
+} as const;
+
+export const RUNTIME_LIMITS = {
+  shutdownTimeoutMs: { min: 1, max: 600_000 },
+  stageTimeoutMs: { min: 1, max: 600_000 },
+  maxStages: { min: 0, max: 1_000 },
+} as const;
+
+export const DEFAULT_RETRY_CONFIG = Object.freeze({
+  maxRetries: 2,
+  baseDelayMs: 25,
+  maxDelayMs: 2_000,
+  jitter: 0.2,
+});
+
+export const DEFAULT_CIRCUIT_BREAKER_CONFIG = Object.freeze({
+  failureThreshold: 5,
+  successThreshold: 1,
+  resetTimeoutMs: 10_000,
+  halfOpenMaxCalls: 1,
+});
+
+export const DEFAULT_ADAPTER_CONFIG: Readonly<AdapterConfig> = Object.freeze({
+  timeoutMs: 5_000,
+  retry: DEFAULT_RETRY_CONFIG,
+  circuitBreaker: DEFAULT_CIRCUIT_BREAKER_CONFIG,
+  maxConcurrency: 16,
+  enabled: true,
+});
+
+export const DEFAULT_RUNTIME_CONFIG: Readonly<RuntimeConfig> = Object.freeze({
+  shutdownTimeoutMs: 5_000,
+  stageTimeoutMs: 30_000,
+  failFast: true,
+  continueOnError: false,
+});
+
+export const METRIC_NAMES = Object.freeze({
+  adapterCalls: 'gnct.adapter.calls',
+  adapterFailures: 'gnct.adapter.failures',
+  adapterRetries: 'gnct.adapter.retries',
+  adapterDurationMs: 'gnct.adapter.duration_ms',
+  circuitStateChanges: 'gnct.circuit.state_changes',
+  circuitRejected: 'gnct.circuit.rejected',
+  runtimeStages: 'gnct.runtime.stages',
+  runtimeStageDurationMs: 'gnct.runtime.stage_duration_ms',
+  runtimeShutdown: 'gnct.runtime.shutdown',
+  runtimeActiveOperations: 'gnct.runtime.active_operations',
+});
+
 export const DEFAULT_DATA_CONFIG: Readonly<DataAccessConfig> = Object.freeze({
   timeoutMs: 5_000,
   retries: 2,
