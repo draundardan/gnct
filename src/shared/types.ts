@@ -143,3 +143,108 @@ export interface BootstrapResult {
   batches: InventoryBatch[];
   validation: ValidationResult;
 }
+
+export interface RetryConfig {
+  /** Maximum number of attempts after the initial call (0 disables retries). */
+  maxRetries: number;
+  /** Initial delay in milliseconds before the first retry. */
+  baseDelayMs: number;
+  /** Upper bound for computed backoff delays in milliseconds. */
+  maxDelayMs: number;
+  /** Jitter ratio in [0, 1] applied to computed backoff delays. */
+  jitter: number;
+}
+
+export interface CircuitBreakerConfig {
+  /** Consecutive failures required to open the circuit. */
+  failureThreshold: number;
+  /** Consecutive successes required to close a half-open circuit. */
+  successThreshold: number;
+  /** Time in milliseconds an open circuit waits before probing. */
+  resetTimeoutMs: number;
+  /** Maximum concurrent in-flight probes while half-open. */
+  halfOpenMaxCalls: number;
+}
+
+export interface AdapterConfig {
+  timeoutMs: number;
+  retry: RetryConfig;
+  circuitBreaker: CircuitBreakerConfig;
+  /** Maximum concurrent in-flight calls per adapter. */
+  maxConcurrency: number;
+  /** Whether the adapter is enabled. */
+  enabled: boolean;
+}
+
+export interface AdapterRequest {
+  operation: string;
+  idempotencyKey?: string;
+  signal?: AbortSignal;
+  metadata?: ErrorContext;
+}
+
+export interface AdapterResponse<T> {
+  value: T;
+  attempts: number;
+  durationMs: number;
+  adapter: string;
+  cached?: boolean;
+}
+
+export interface AdapterHealth {
+  name: string;
+  enabled: boolean;
+  circuit: CircuitState;
+  consecutiveFailures: number;
+  inFlight: number;
+  lastFailureAt?: number;
+  lastSuccessAt?: number;
+}
+
+export interface RuntimeConfig {
+  /** Maximum time in milliseconds to wait for in-flight work during shutdown. */
+  shutdownTimeoutMs: number;
+  /** Maximum time in milliseconds for a single pipeline stage. */
+  stageTimeoutMs: number;
+  /** Stop scheduling new stages after the first stage failure. */
+  failFast: boolean;
+  /** Continue draining running stages when one fails. */
+  continueOnError: boolean;
+  /** Optional adapter settings applied to registered integration adapters. */
+  adapter?: Partial<AdapterConfig>;
+}
+
+export interface RuntimeStage<TContext = unknown> {
+  name: string;
+  execute: (context: TContext, signal: AbortSignal) => Promise<void> | void;
+  /** Optional cleanup hook invoked during shutdown in reverse stage order. */
+  dispose?: (context: TContext) => Promise<void> | void;
+  /** Stages with the same priority execute concurrently; lower values run first. */
+  priority?: number;
+  /** Non-essential stages whose failure does not fail the pipeline. */
+  optional?: boolean;
+}
+
+export interface StageResult {
+  name: string;
+  ok: boolean;
+  durationMs: number;
+  error?: AppError;
+  skipped?: boolean;
+}
+
+export interface RuntimeSnapshot {
+  phase: RuntimePhase;
+  startedAt?: number;
+  stoppedAt?: number;
+  stages: StageResult[];
+  activeOperations: number;
+}
+
+export interface MetricRecord {
+  name: string;
+  value: number;
+  labels: Record<string, string | number>;
+  timestamp: number;
+  unit?: 'count' | 'ms' | 'bytes' | 'ratio';
+}
