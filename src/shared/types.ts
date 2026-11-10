@@ -67,6 +67,9 @@ export type ErrorCode =
   | 'CLI_ERROR'
   | 'REPORT_ERROR';
 
+export type CircuitState = 'closed' | 'open' | 'half-open';
+export type RuntimePhase = 'idle' | 'starting' | 'running' | 'draining' | 'stopped' | 'failed';
+
 export type ErrorContext = Record<string, unknown>;
 
 export interface ValidationIssue {
