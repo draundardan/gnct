@@ -10,3 +10,19 @@ export interface MetricsOptions {
   maxHistory?: number;
 }
 
+export interface MetricsRegistry {
+  increment(name: string, labels?: Record<string, string | number>, value?: number, unit?: MetricRecord['unit']): void;
+  gauge(name: string, value: number, labels?: Record<string, string | number>, unit?: MetricRecord['unit']): void;
+  snapshot(): readonly MetricRecord[];
+  clear(): void;
+}
+
+function safeLabels(labels: Record<string, string | number> = {}): Record<string, string | number> {
+  const result: Record<string, string | number> = {};
+  for (const [key, value] of Object.entries(labels)) {
+    if (typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value))) {
+      result[key] = value;
+    }
+  }
+  return result;
+}
