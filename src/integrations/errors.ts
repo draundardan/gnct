@@ -26,3 +26,15 @@ export function integrationError(
 export function isRetryableIntegrationError(error: AppError): boolean {
   return RETRYABLE_CODES.has(error.code);
 }
+
+export function isRateLimitFailure(value: unknown): boolean {
+  if (value instanceof AppError) {
+    return value.code === 'INTEGRATION_RATE_LIMITED'
+      || /rate.?limit|too many requests|429/i.test(value.message);
+  }
+  if (value instanceof Error) {
+    return /rate.?limit|too many requests|429/i.test(`${value.name} ${value.message}`);
+  }
+  return /rate.?limit|too many requests|429/i.test(String(value));
+}
+
