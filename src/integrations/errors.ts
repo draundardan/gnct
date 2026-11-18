@@ -38,3 +38,15 @@ export function isRateLimitFailure(value: unknown): boolean {
   return /rate.?limit|too many requests|429/i.test(String(value));
 }
 
+export function isTimeoutFailure(value: unknown): boolean {
+  if (value instanceof AppError) {
+    return value.code === 'INTEGRATION_TIMEOUT' || value.code === 'DATA_TIMEOUT';
+  }
+  if (value instanceof Error) {
+    return value.name === 'TimeoutError'
+      || value.name === 'AbortError'
+      || /timeout|timed out|deadline/i.test(value.message);
+  }
+  return /timeout|timed out|deadline/i.test(String(value));
+}
+
