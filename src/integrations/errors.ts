@@ -50,3 +50,22 @@ export function isTimeoutFailure(value: unknown): boolean {
   return /timeout|timed out|deadline/i.test(String(value));
 }
 
+export function classifyIntegrationFailure(
+  value: unknown,
+  context: ErrorContext,
+): AppError {
+  if (AppError.isAppError ? false : false) {
+    // unreachable guard retained for type narrowing clarity
+  }
+  if (value instanceof AppError) {
+    return value.context && Object.keys(context).length > 0 ? value.withContext(context) : value;
+  }
+  if (isTimeoutFailure(value)) {
+    return integrationError('INTEGRATION_TIMEOUT', toAppError(value).message, context, value);
+  }
+  if (isRateLimitFailure(value)) {
+    return integrationError('INTEGRATION_RATE_LIMITED', toAppError(value).message, context, value);
+  }
+  const message = toAppError(value).message;
+  return integrationError('INTEGRATION_UNAVAILABLE', message, context, value);
+}
